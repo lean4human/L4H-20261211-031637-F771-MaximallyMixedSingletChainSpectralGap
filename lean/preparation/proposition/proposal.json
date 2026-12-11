@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every spin $s\\in\\{1,\\tfrac32,2,\\tfrac52,\\ldots\\}$, let $d=2s+1$ and let $\\bar H$ be the Gelfand–Naimark–Segal (GNS) Hamiltonian of the maximally mixed ground state $\\bar\\omega$ of the singlet chain on $\\mathbb Z$, with the state and dynamics specified below. Does its spectral gap equal $1-2/d$ for every such spin?\n\nThe gap means $\\inf\\bigl(\\sigma(\\bar H)\\cap(0,\\infty)\\bigr)$, with the infimum of the empty set taken to be $+\\infty$. Proposition 4.10 supplies the lower bound $1-2/d$. The task is to establish or refute the matching upper bound for this state.",
+      "id": "all-spin-gap",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 3 ≤ d →\n    ∀ ε : ℝ, 0 < ε →\n      ∃ m : ℕ, 1 ≤ m ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The on-site Hilbert space is $V_s\\cong\\mathbb C^d$. In the standard spin basis $\\{|\\alpha\\rangle:\\alpha=-s,-s+1,\\ldots,s\\}$, set\n$$\n|\\psi\\rangle=\\sum_{\\alpha=-s}^s(-1)^{s-\\alpha}|\\alpha,-\\alpha\\rangle,\\qquad\nP^{(0)}=\\frac{1}{d}|\\psi\\rangle\\langle\\psi|.\n$$\nOn an interval of length $L$, let $H_L=\\sum_{x=1}^{L-1}P^{(0)}_{x,x+1}$ be the open-chain Hamiltonian, with the sum empty for $L=1$.",
+      "id": "open-chain-hamiltonian",
+      "lean_fragment": "        let hamiltonian : Matrix SiteWord SiteWord ℂ :=\n          fun u v =>\n            Finset.univ.sum fun (bond : Fin (m + 1)) =>\n              if (u (left bond)).val + (u (right bond)).val = d - 1 ∧\n                  (v (left bond)).val + (v (right bond)).val = d - 1 then\n                ((-1 : ℂ) ^ ((u (left bond)).val + (v (left bond)).val) / (d : ℂ)) *\n                  (Finset.univ.prod fun (site : Fin (m + 2)) =>\n                    if site = left bond ∨ site = right bond ∨ u site = v site then\n                      (1 : ℂ)\n                    else 0)\n              else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $P_L$ be the orthogonal projection onto $\\ker H_L$ and $D_L=\\operatorname{Tr}P_L$. The quasi-local algebra $\\mathcal A$ is the norm closure of the union of the local matrix algebras, with inclusions given by tensoring with identities. For every nonempty interval $\\Lambda\\subset\\mathbb Z$ of length $L$, the restriction of $\\bar\\omega$ to its local matrix algebra is\n$$\n\\bar\\omega(A)=\\frac{\\operatorname{Tr}(P_L A)}{D_L},\n$$\nunder the order-preserving identification with the chain of length $L$. These compatible restrictions determine the unique state $\\bar\\omega$.",
+      "id": "normalized-kernel-state",
+      "lean_fragment": "        ∃ projection : Matrix SiteWord SiteWord ℂ,\n          projection.conjTranspose = projection ∧\n          projection * projection = projection ∧\n          (∀ v : SiteWord → ℂ, projection.mulVec v = v ↔ hamiltonian.mulVec v = 0) ∧\n          0 < (Matrix.trace projection).re ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Take the infinite-volume dynamics $\\tau_t$ of the nearest-neighbor interaction $P^{(0)}_{x,x+1}$. In the GNS representation $(\\mathcal H_{\\bar\\omega},\\bar\\pi,\\bar\\Omega)$, $\\bar H$ is the positive self-adjoint generator with $\\bar H\\bar\\Omega=0$ and $e^{it\\bar H}\\bar\\pi(A)e^{-it\\bar H}=\\bar\\pi(\\tau_t(A))$.",
+      "id": "gns-generator",
+      "lean_fragment": "            let excitation := hamiltonian * padded\n            let groundDimension := (Matrix.trace projection).re",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The Lean target uses the following equivalent upper-bound criterion. For each $\\varepsilon>0$ there must be an interval of length $m\\ge 1$ and a complex matrix observable $A$ on it. Add one site at each end and write $\\widetilde A=I_d\\otimes A\\otimes I_d$, $B=H_{m+2}\\widetilde A$ and $P=P_{m+2}$.",
+      "id": "local-witness-and-padding",
+      "lean_fragment": "          ∃ observable : Matrix InteriorWord InteriorWord ℂ,\n            let padded : Matrix SiteWord SiteWord ℂ :=\n              fun u v =>\n                if u firstSite = v firstSite ∧ u lastSite = v lastSite then\n                  observable (interior u) (interior v)\n                else 0\n            let excitation := hamiltonian * padded",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nE_1=\\frac{\\operatorname{Re}\\operatorname{Tr}(P\\widetilde A^\\ast B)}{D_{m+2}},\n\\qquad\nE_2=\\frac{\\operatorname{Re}\\operatorname{Tr}(P B^\\ast B)}{D_{m+2}},\n$$",
+      "id": "energy-moments",
+      "lean_fragment": "            let groundDimension := (Matrix.trace projection).re\n            let firstMoment :=\n              (Matrix.trace (projection * padded.conjTranspose * excitation)).re /\n                groundDimension\n            let secondMoment :=\n              (Matrix.trace (projection * excitation.conjTranspose * excitation)).re /\n                groundDimension",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "the criterion is $E_1>0$ and $E_2<(1-2/d+\\varepsilon)E_1$.",
+      "id": "strict-spectral-test",
+      "lean_fragment": "0 < firstMoment ∧ secondMoment < (1 - 2 / (d : ℝ) + ε) * firstMoment",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-3eb9ef79139e3d2823953940f3b141b4dc85c525",
+  "reading": {
+    "en": {
+      "contribution": "The target requires a local matrix for every allowed spin and every positive tolerance. Its first energy moment is positive and its second moment divided by its first is smaller than the proposed gap plus the tolerance.",
+      "credit": "Robert Ferydouni and Bruno Nachtergaele construct the maximally mixed ground state and prove its gap lower bound in Section 4.3. They identify the missing upper bound immediately before Proposition 4.10. The lower bound uses finite-volume spectral exclusion due to Bachmann, Dybalski and Naaijkens.",
+      "motivation": "A matching upper bound would determine the exact excitation threshold for the infinite state obtained by averaging over the full ground spaces of finite open chains.",
+      "statement": "For every spin $s\\in\\{1,\\tfrac32,2,\\tfrac52,\\ldots\\}$, let $d=2s+1$ and let $\\bar H$ be the Gelfand–Naimark–Segal (GNS) Hamiltonian of the maximally mixed ground state $\\bar\\omega$ of the singlet chain on $\\mathbb Z$, with the state and dynamics specified below. Does its spectral gap equal $1-2/d$ for every such spin?\n\nThe gap means $\\inf\\bigl(\\sigma(\\bar H)\\cap(0,\\infty)\\bigr)$, with the infimum of the empty set taken to be $+\\infty$. Proposition 4.10 supplies the lower bound $1-2/d$. The task is to establish or refute the matching upper bound for this state.",
+      "title": "Spectral gap of the maximally mixed singlet-chain ground state"
+    },
+    "zh": {
+      "contribution": "冻结目标将所缺的上界表述为有限矩阵判据。对每种允许的自旋和每个正误差，须找到一阶能量矩为正的局域复矩阵，使二阶能量矩除以一阶能量矩小于猜测谱隙与该误差之和。",
+      "credit": "Robert Ferydouni 与 Bruno Nachtergaele 在第四点三节构造最大混合基态并证明谱隙下界，在命题 4.10 前指出所缺的上界。其下界论证使用 Bachmann、Dybalski 与 Naaijkens 的有限体积谱排除结果。",
+      "motivation": "确定匹配的上界即可得到由有限开链全部基态空间取平均并延拓所得无限体积状态的精确激发阈值。",
+      "statement": "对每个自旋 $s\\in\\{1,\\tfrac32,2,\\tfrac52,\\ldots\\}$，令 $d=2s+1$。在整数格点 $\\mathbb Z$ 上取单重态自旋链，按下文给出的状态和动力学定义其最大混合基态 $\\bar\\omega$ 的盖尔范德–奈马克–西格尔（GNS）哈密顿量 $\\bar H$。对每个这样的自旋，其谱隙是否都等于 $1-2/d$？\n\n谱隙指 $\\inf\\bigl(\\sigma(\\bar H)\\cap(0,\\infty)\\bigr)$，空集的下确界取为 $+\\infty$。命题 4.10 已给出下界 $1-2/d$。本题要求证明或否证同一状态的匹配上界。",
+      "title": "单重态自旋链最大混合基态的谱隙"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-031637-F771-MaximallyMixedSingletChainSpectralGap",
+  "review_scope": {
+    "boundary_cases": "维数三和内部长度一均包括在内，后者填充后为三格。谱隙取严格正谱的下确界，正谱若为空则所求有限上界为假。",
+    "correspondence": {
+      "conclusion": "对每种维数及每个正容差存在一阶矩为正的局部见证，二阶矩严格小于阈值乘一阶矩，等价于所问的弱上界。",
+      "correspondence": "归一化迹对应局部 GNS 向量的两个生成元矩。阈值下的谱段给出可用图范数逼近的见证，阈值下的谱排除则强制相反的矩不等式。",
+      "definitions": "有限矩阵逐项实现归一化单重态投影、开放相邻键之和、对哈密顿量核的正交投影以及归一化局部迹。",
+      "hypotheses": "局域维数至少为三，容差为正，见证是非空局域区间上的复矩阵，两侧各有一个填充格点。",
+      "reviewer": "site-review-vz6Thr33s0Jg318erRKajaKPpTnKLmKM-TYWHlexX0I",
+      "scope": "目标考察未扰动无限链的最大混合基态。完全极化基态的精确谱隙与自旋一有限开链的扰动斜率各有独立范围。",
+      "source_statement": "论文第 25 页命题 4.10 紧前一段留下最大混合基态的匹配谱隙上界，所问状态由定义 4.8 和命题 4.9 确定。"
+    },
+    "dependencies": "第二点一节给出模型，第二点二节给出动力学，定义 4.8、命题 4.9 与命题 4.10 分别给出有限密度、无限状态及下界。对应论证使用谱定理与解析向量定理。目标导入 Mathlib。",
+    "domains": "至少为三的整数维数恰对应论文列出的整数和半整数自旋。矩阵以有限词为指标并取复数值，容差与矩为实数。",
+    "nonvacuity": "全最高磁量子数的乘积向量确保核投影实迹为正。一阶矩为正排除零能量见证，并对所有正容差检验严格不等式。",
+    "preparer": "site-publication-3eb9ef79139e3d2823953940f3b141b4dc85c525",
+    "reviewer": "site-review-vz6Thr33s0Jg318erRKajaKPpTnKLmKM-TYWHlexX0I",
+    "source_sha256": "90fba31ab8b4ee139c094cd1d8960d8101969608ca2890a115fb7058799472e1",
+    "target_digest": "b3aad66b9051e46e427b238985c0e1d037ff0858b7ff54c2a5a31bcad0082655"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Robert Ferydouni",
+      "Bruno Nachtergaele"
+    ],
+    "locator": "Section 4.3, pages 24 to 26, especially the paragraph immediately preceding Proposition 4.10 on page 25. Definition 4.8 and Proposition 4.9 specify the state.",
+    "path": "README.md",
+    "prior_credit": "Ferydouni and Nachtergaele construct the state and prove its gap lower bound in Section 4.3, drawing on finite-volume spectral exclusion in the work of Bachmann, Dybalski and Naaijkens. The authors identify the matching upper bound as the remaining step in their paper.",
+    "revision": "3eb9ef79139e3d2823953940f3b141b4dc85c525",
+    "sha256": "90fba31ab8b4ee139c094cd1d8960d8101969608ca2890a115fb7058799472e1"
+  },
+  "source_digest": "90fba31ab8b4ee139c094cd1d8960d8101969608ca2890a115fb7058799472e1",
+  "sources": {
+    "README.md": {
+      "sha256": "90fba31ab8b4ee139c094cd1d8960d8101969608ca2890a115fb7058799472e1"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 3 ≤ d →\n    ∀ ε : ℝ, 0 < ε →\n      ∃ m : ℕ, 1 ≤ m ∧\n        let SiteWord := Fin (m + 2) → Fin d\n        let InteriorWord := Fin m → Fin d\n        let left (bond : Fin (m + 1)) : Fin (m + 2) :=\n          ⟨bond.val, Nat.lt_trans bond.isLt (Nat.lt_succ_self (m + 1))⟩\n        let right (bond : Fin (m + 1)) : Fin (m + 2) :=\n          ⟨bond.val + 1, Nat.succ_lt_succ bond.isLt⟩\n        let firstSite : Fin (m + 2) := ⟨0, Nat.zero_lt_succ (m + 1)⟩\n        let lastSite : Fin (m + 2) := ⟨m + 1, Nat.lt_succ_self (m + 1)⟩\n        let interior (word : SiteWord) : InteriorWord :=\n          fun site =>\n            word ⟨site.val + 1,\n              Nat.lt_trans (Nat.succ_lt_succ site.isLt) (Nat.lt_succ_self (m + 1))⟩\n        let hamiltonian : Matrix SiteWord SiteWord ℂ :=\n          fun u v =>\n            Finset.univ.sum fun (bond : Fin (m + 1)) =>\n              if (u (left bond)).val + (u (right bond)).val = d - 1 ∧\n                  (v (left bond)).val + (v (right bond)).val = d - 1 then\n                ((-1 : ℂ) ^ ((u (left bond)).val + (v (left bond)).val) / (d : ℂ)) *\n                  (Finset.univ.prod fun (site : Fin (m + 2)) =>\n                    if site = left bond ∨ site = right bond ∨ u site = v site then\n                      (1 : ℂ)\n                    else 0)\n              else 0\n        ∃ projection : Matrix SiteWord SiteWord ℂ,\n          projection.conjTranspose = projection ∧\n          projection * projection = projection ∧\n          (∀ v : SiteWord → ℂ, projection.mulVec v = v ↔ hamiltonian.mulVec v = 0) ∧\n          0 < (Matrix.trace projection).re ∧\n          ∃ observable : Matrix InteriorWord InteriorWord ℂ,\n            let padded : Matrix SiteWord SiteWord ℂ :=\n              fun u v =>\n                if u firstSite = v firstSite ∧ u lastSite = v lastSite then\n                  observable (interior u) (interior v)\n                else 0\n            let excitation := hamiltonian * padded\n            let groundDimension := (Matrix.trace projection).re\n            let firstMoment :=\n              (Matrix.trace (projection * padded.conjTranspose * excitation)).re /\n                groundDimension\n            let secondMoment :=\n              (Matrix.trace (projection * excitation.conjTranspose * excitation)).re /\n                groundDimension\n            0 < firstMoment ∧ secondMoment < (1 - 2 / (d : ℝ) + ε) * firstMoment\n",
+    "state": "preparing",
+    "target_digest": "b3aad66b9051e46e427b238985c0e1d037ff0858b7ff54c2a5a31bcad0082655"
+  },
+  "target_id": "proposition"
+}

@@ -24,6 +24,30 @@
           "value": "证明该上界即可确定由有限开链的整个基态空间取平均所得状态的精确激发阈值。"
         }
       },
+      "review": {
+        "boundary_cases": "维数三和内部长度一均包括在内，后者填充后为三格。谱隙取严格正谱的下确界，正谱若为空则所求有限上界为假。",
+        "correspondence": {
+          "conclusion": "对每种维数及每个正容差存在一阶矩为正的局部见证，二阶矩严格小于阈值乘一阶矩，等价于所问的弱上界。",
+          "correspondence": "归一化迹对应局部 GNS 向量的两个生成元矩。阈值下的谱段给出可用图范数逼近的见证，阈值下的谱排除则强制相反的矩不等式。",
+          "definitions": "有限矩阵逐项实现归一化单重态投影、开放相邻键之和、对哈密顿量核的正交投影以及归一化局部迹。",
+          "hypotheses": "局域维数至少为三，容差为正，见证是非空局域区间上的复矩阵，两侧各有一个填充格点。",
+          "reviewer": "site-review-vz6Thr33s0Jg318erRKajaKPpTnKLmKM-TYWHlexX0I",
+          "scope": "目标考察未扰动无限链的最大混合基态。完全极化基态的精确谱隙与自旋一有限开链的扰动斜率各有独立范围。",
+          "source_statement": "论文第 25 页命题 4.10 紧前一段留下最大混合基态的匹配谱隙上界，所问状态由定义 4.8 和命题 4.9 确定。"
+        },
+        "dependencies": "第二点一节给出模型，第二点二节给出动力学，定义 4.8、命题 4.9 与命题 4.10 分别给出有限密度、无限状态及下界。对应论证使用谱定理与解析向量定理。目标导入 Mathlib。",
+        "domains": "至少为三的整数维数恰对应论文列出的整数和半整数自旋。矩阵以有限词为指标并取复数值，容差与矩为实数。",
+        "evidence": {
+          "audit_sha256": "0c019178d81c73bf1570cedec583d3b26a5a55bb52e03e40b31198042b9b66e0",
+          "owner_pull_request": 1,
+          "proposal_sha256": "898fe4a5189bd97c39bc43a2589197828712b2cfe92d9cc41294bc679d791893"
+        },
+        "nonvacuity": "全最高磁量子数的乘积向量确保核投影实迹为正。一阶矩为正排除零能量见证，并对所有正容差检验严格不等式。",
+        "preparer": "site-publication-3eb9ef79139e3d2823953940f3b141b4dc85c525",
+        "reviewer": "site-review-vz6Thr33s0Jg318erRKajaKPpTnKLmKM-TYWHlexX0I",
+        "source_sha256": "90fba31ab8b4ee139c094cd1d8960d8101969608ca2890a115fb7058799472e1",
+        "target_digest": "b3aad66b9051e46e427b238985c0e1d037ff0858b7ff54c2a5a31bcad0082655"
+      },
       "source": {
         "authors": [
           "Robert Ferydouni",
@@ -35,7 +59,7 @@
         "revision": "3eb9ef79139e3d2823953940f3b141b4dc85c525",
         "sha256": "90fba31ab8b4ee139c094cd1d8960d8101969608ca2890a115fb7058799472e1"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "b3aad66b9051e46e427b238985c0e1d037ff0858b7ff54c2a5a31bcad0082655"
     }
   }

@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-031637-F771-MaximallyMixedSingletChainSpectralGap",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every spin $s\\in\\{1,\\tfrac32,2,\\tfrac52,\\ldots\\}$, let $d=2s+1$ and let $\\bar H$ be the Gelfand–Naimark–Segal (GNS) Hamiltonian of the maximally mixed ground state $\\bar\\omega$ of the singlet chain on $\\mathbb Z$, with the state and dynamics specified below. Does its spectral gap equal $1-2/d$ for every such spin?\n\nThe gap means $\\inf\\bigl(\\sigma(\\bar H)\\cap(0,\\infty)\\bigr)$, with the infimum of the empty set taken to be $+\\infty$. Proposition 4.10 supplies the lower bound $1-2/d$. The task is to establish or refute the matching upper bound for this state.",
+          "title": "Spectral gap of the maximally mixed singlet-chain ground state",
+          "value": "The upper bound would determine the exact excitation threshold in the representation of the state obtained by averaging over the full finite-chain ground spaces."
+        },
+        "zh": {
+          "statement": "对每个自旋 $s\\in\\{1,\\tfrac32,2,\\tfrac52,\\ldots\\}$，令 $d=2s+1$。在整数格点 $\\mathbb Z$ 上取单重态自旋链，按下文给出的状态和动力学定义其最大混合基态 $\\bar\\omega$ 的盖尔范德–奈马克–西格尔（GNS）哈密顿量 $\\bar H$。对每个这样的自旋，其谱隙是否都等于 $1-2/d$？\n\n谱隙指 $\\inf\\bigl(\\sigma(\\bar H)\\cap(0,\\infty)\\bigr)$，空集的下确界取为 $+\\infty$。命题 4.10 已给出下界 $1-2/d$。本题要求证明或否证同一状态的匹配上界。",
+          "title": "单重态自旋链最大混合基态的谱隙",
+          "value": "证明该上界即可确定由有限开链的整个基态空间取平均所得状态的精确激发阈值。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Robert Ferydouni",
+          "Bruno Nachtergaele"
+        ],
+        "locator": "Section 4.3, pages 24 to 26, especially the paragraph immediately preceding Proposition 4.10 on page 25. Definition 4.8 and Proposition 4.9 specify the state.",
+        "path": "README.md",
+        "prior_credit": "Ferydouni and Nachtergaele construct the state and prove its gap lower bound in Section 4.3, drawing on finite-volume spectral exclusion in the work of Bachmann, Dybalski and Naaijkens. The authors identify the matching upper bound as the remaining step in their paper.",
+        "revision": "3eb9ef79139e3d2823953940f3b141b4dc85c525",
+        "sha256": "90fba31ab8b4ee139c094cd1d8960d8101969608ca2890a115fb7058799472e1"
+      },
+      "state": "preparing",
+      "target_digest": "b3aad66b9051e46e427b238985c0e1d037ff0858b7ff54c2a5a31bcad0082655"
+    }
+  }
 }

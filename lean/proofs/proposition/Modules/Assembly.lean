@@ -5,7 +5,7 @@ open scoped BigOperators Matrix
 
 namespace MixedSinglet
 
-theorem fixed_singlet_gap_upper : wishpool_target_prop := by
+theorem fixed_singlet_gap_upper : SignedLocalGapClaim := by
   apply frozen_target_of_canonical_witnesses
   intro d hd eta heta
   have hd0 : d ≠ 0 := by omega

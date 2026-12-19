@@ -1,4 +1,3 @@
-import Target
 import Padding
 import Moments
 
@@ -10,6 +9,30 @@ noncomputable def cupHamiltonian (d m : ℕ) : Matrix (Word d (m + 2)) (Word d (
   ∑ i : Fin (m + 1), bond d m i
 
 noncomputable abbrev gapEnergy (d : ℕ) : ℝ := 1 - 2 / (d : ℝ)
+
+/-- The open singlet Hamiltonian in the signed spin basis. -/
+noncomputable def signedHamiltonian (d m : ℕ) : Matrix (Word d (m + 2)) (Word d (m + 2)) ℂ :=
+  fun u v =>
+    ∑ i : Fin (m + 1),
+      if (u i.castSucc).val + (u i.succ).val = d - 1 ∧
+          (v i.castSucc).val + (v i.succ).val = d - 1 then
+        ((-1 : ℂ) ^ ((u i.castSucc).val + (v i.castSucc).val) / (d : ℂ)) *
+          (∏ j, if j = i.castSucc ∨ j = i.succ ∨ u j = v j then (1 : ℂ) else 0)
+      else 0
+
+/-- Finite padded witnesses for the upper bound in the signed basis. -/
+def SignedLocalGapClaim : Prop :=
+  ∀ d : ℕ, 3 ≤ d → ∀ eps : ℝ, 0 < eps →
+    ∃ m : ℕ, 1 ≤ m ∧
+      ∃ P : Matrix (Word d (m + 2)) (Word d (m + 2)) ℂ,
+        P.conjTranspose = P ∧ P * P = P ∧
+        (∀ x : Word d (m + 2) → ℂ, P.mulVec x = x ↔ (signedHamiltonian d m).mulVec x = 0) ∧
+        0 < P.trace.re ∧
+        ∃ A : Matrix (Word d m) (Word d m) ℂ,
+          let E := signedHamiltonian d m * pad A
+          0 < (P * (pad A).conjTranspose * E).trace.re / P.trace.re ∧
+          (P * E.conjTranspose * E).trace.re / P.trace.re <
+            (gapEnergy d + eps) * ((P * (pad A).conjTranspose * E).trace.re / P.trace.re)
 
 theorem energy_pos (d : ℕ) (hd : 3 ≤ d) : 0 < gapEnergy d := by
   have hdR : (3 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
@@ -47,7 +70,7 @@ theorem frozen_target_of_canonical_witnesses
         flatten (pad A * P) ≠ 0 ∧
         ‖flatten (((cupHamiltonian d m) * pad A) * P) -
             ((gapEnergy d : ℝ) : ℂ) • flatten (pad A * P)‖ ≤ eta * ‖flatten (pad A * P)‖) :
-    wishpool_target_prop := by
+    SignedLocalGapClaim := by
   intro d hd eps he
   let g := gapEnergy d
   have hg : 0 < g := energy_pos d hd
@@ -95,21 +118,7 @@ theorem frozen_target_of_canonical_witnesses
     rw [hpad, ← gauge_mul, gauge_adj, ← gauge_mul, ← gauge_mul, gauge_trace]
   refine ⟨m, hm, ?_⟩
   dsimp only
-  let HS : Matrix (Word d (m + 2)) (Word d (m + 2)) ℂ := fun u v =>
-      ∑ i : Fin (m + 1),
-        if (u i.castSucc).val + (u i.succ).val = d - 1 ∧
-            (v i.castSucc).val + (v i.succ).val = d - 1 then
-          ((-1 : ℂ) ^ ((u i.castSucc).val + (v i.castSucc).val) / (d : ℂ)) *
-            (∏ j, if j = i.castSucc ∨ j = i.succ ∨ u j = v j then (1 : ℂ) else 0)
-        else 0
-  have ht : HS = gauge bit H := Matrix.ext fun u v => (htarget u v).symm
-  change ∃ R : Matrix (Word d (m + 2)) (Word d (m + 2)) ℂ,
-    R.conjTranspose = R ∧ R * R = R ∧
-    (∀ x : Word d (m + 2) → ℂ, R.mulVec x = x ↔ HS.mulVec x = 0) ∧ 0 < R.trace.re ∧
-    ∃ B : Matrix (Word d m) (Word d m) ℂ,
-      0 < (R * (pad B).conjTranspose * (HS * pad B)).trace.re / R.trace.re ∧
-      (R * (HS * pad B).conjTranspose * (HS * pad B)).trace.re / R.trace.re <
-        (g + eps) * ((R * (pad B).conjTranspose * (HS * pad B)).trace.re / R.trace.re)
+  have ht : signedHamiltonian d m = gauge bit H := Matrix.ext fun u v => (htarget u v).symm
   rw [ht]
   refine ⟨Q, hQ, hQQ, hQker, ?_, A', ?_⟩
   · simpa only [hQtrace] using htrace
